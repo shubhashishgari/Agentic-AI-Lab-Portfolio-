@@ -1,0 +1,1004 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Process Quality Analysis API",
+    "description": "A statistical quality control service for manufacturing data. It summarises measurement data, checks whether a process is **capable** of meeting its specification (Cp, Cpk, Pp, Ppk), whether it is **stable** over time (I-MR control chart with Western Electric / Nelson run rules), and flags **outliers** (IQR or z-score).\n\nSample data: 300 diameter measurements of steel shafts from three CNC lathes (spec 25.00 mm +/- 0.05 mm).",
+    "contact": {
+      "name": "Shubhashish Garimella",
+      "url": "https://github.com/"
+    },
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "General"
+        ],
+        "summary": "Welcome",
+        "operationId": "home__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "General"
+        ],
+        "summary": "Health check",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dataset/summary": {
+      "get": {
+        "tags": [
+          "Dataset"
+        ],
+        "summary": "Descriptive statistics of the dataset",
+        "operationId": "dataset_summary_dataset_summary_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/dataset/records": {
+      "get": {
+        "tags": [
+          "Dataset"
+        ],
+        "summary": "Browse measurement records",
+        "operationId": "dataset_records_dataset_records_get",
+        "parameters": [
+          {
+            "name": "machine_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^M\\d+$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by machine, e.g. M1",
+              "title": "Machine Id"
+            },
+            "description": "Filter by machine, e.g. M1"
+          },
+          {
+            "name": "shift",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Shift"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by shift",
+              "title": "Shift"
+            },
+            "description": "Filter by shift"
+          },
+          {
+            "name": "out_of_spec_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Return only parts outside the specification",
+              "default": false,
+              "title": "Out Of Spec Only"
+            },
+            "description": "Return only parts outside the specification"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 300,
+              "minimum": 1,
+              "description": "Maximum rows to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum rows to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Rows to skip (for paging)",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Rows to skip (for paging)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Machine not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/machines/{machine_id}/report": {
+      "get": {
+        "tags": [
+          "Custom Actions"
+        ],
+        "summary": "Full quality report for one machine",
+        "description": "Runs all three custom actions on one machine's data against the dataset specification\nand returns a single verdict a supervisor can act on.",
+        "operationId": "machine_report_machines__machine_id__report_get",
+        "parameters": [
+          {
+            "name": "machine_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Machine Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Machine not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analyze/capability": {
+      "post": {
+        "tags": [
+          "Custom Actions"
+        ],
+        "summary": "Process capability analysis",
+        "description": "Measures how well a process fits inside its specification limits.\n\n- **Cp / Cpk** use short-term (within) sigma: potential capability.\n- **Pp / Ppk** use overall sigma: actual long-term performance.\n- Cp ignores centring; Cpk penalises a mean that is off-centre.",
+        "operationId": "analyze_capability_analyze_capability_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CapabilityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilityOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Valid input that cannot be analysed (e.g. zero variation)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analyze/control-chart": {
+      "post": {
+        "tags": [
+          "Custom Actions"
+        ],
+        "summary": "I-MR control chart analysis",
+        "description": "Builds an Individuals and Moving Range chart from time-ordered data and flags special-cause\nvariation using three run rules (beyond 3 sigma, 8 in a row on one side, 6 in a row trending).",
+        "operationId": "analyze_control_chart_analyze_control_chart_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlChartIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ControlChartOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Valid input that cannot be analysed (e.g. zero variation)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/analyze/outliers": {
+      "post": {
+        "tags": [
+          "Custom Actions"
+        ],
+        "summary": "Outlier detection",
+        "description": "Flags unusual values using Tukey's IQR fences (robust, default) or z-scores.\nAlso shows how much the outliers distort the mean and standard deviation.",
+        "operationId": "analyze_outliers_analyze_outliers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutlierIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutlierOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Valid input that cannot be analysed (e.g. zero variation)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input failed validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CapabilityIn": {
+        "properties": {
+          "measurements": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 10000,
+            "minItems": 10,
+            "title": "Measurements",
+            "description": "Measurements in time order (at least 10)."
+          },
+          "lsl": {
+            "type": "number",
+            "title": "Lsl",
+            "description": "Lower specification limit"
+          },
+          "usl": {
+            "type": "number",
+            "title": "Usl",
+            "description": "Upper specification limit"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target",
+            "description": "Target value (defaults to the midpoint of LSL and USL)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measurements",
+          "lsl",
+          "usl"
+        ],
+        "title": "CapabilityIn",
+        "example": {
+          "lsl": 24.95,
+          "measurements": [
+            25.003,
+            24.99,
+            25.008,
+            25.009,
+            24.981,
+            24.987,
+            25.001,
+            24.997,
+            25.0,
+            24.991,
+            25.009,
+            25.008,
+            25.0,
+            25.012,
+            24.996,
+            24.992,
+            25.004,
+            25.006,
+            24.999,
+            25.002
+          ],
+          "target": 25.0,
+          "usl": 25.05
+        }
+      },
+      "CapabilityOut": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "mean": {
+            "type": "number",
+            "title": "Mean"
+          },
+          "std_overall": {
+            "type": "number",
+            "title": "Std Overall",
+            "description": "Sample standard deviation of all data (long-term sigma)"
+          },
+          "std_within": {
+            "type": "number",
+            "title": "Std Within",
+            "description": "Short-term sigma estimated from the average moving range (MR-bar / d2)"
+          },
+          "cp": {
+            "type": "number",
+            "title": "Cp"
+          },
+          "cpk": {
+            "type": "number",
+            "title": "Cpk"
+          },
+          "cpu": {
+            "type": "number",
+            "title": "Cpu"
+          },
+          "cpl": {
+            "type": "number",
+            "title": "Cpl"
+          },
+          "pp": {
+            "type": "number",
+            "title": "Pp"
+          },
+          "ppk": {
+            "type": "number",
+            "title": "Ppk"
+          },
+          "sigma_level": {
+            "type": "number",
+            "title": "Sigma Level",
+            "description": "Distance from the mean to the nearest spec limit, in within-sigma units (3 x Cpk)"
+          },
+          "observed_out_of_spec": {
+            "type": "integer",
+            "title": "Observed Out Of Spec"
+          },
+          "expected_ppm_out_of_spec": {
+            "type": "number",
+            "title": "Expected Ppm Out Of Spec",
+            "description": "Parts per million expected outside spec, assuming normality (overall sigma)"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "interpretation": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Interpretation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "mean",
+          "std_overall",
+          "std_within",
+          "cp",
+          "cpk",
+          "cpu",
+          "cpl",
+          "pp",
+          "ppk",
+          "sigma_level",
+          "observed_out_of_spec",
+          "expected_ppm_out_of_spec",
+          "verdict",
+          "interpretation"
+        ],
+        "title": "CapabilityOut"
+      },
+      "ChartLimits": {
+        "properties": {
+          "center_line": {
+            "type": "number",
+            "title": "Center Line"
+          },
+          "ucl": {
+            "type": "number",
+            "title": "Ucl"
+          },
+          "lcl": {
+            "type": "number",
+            "title": "Lcl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "center_line",
+          "ucl",
+          "lcl"
+        ],
+        "title": "ChartLimits"
+      },
+      "ControlChartIn": {
+        "properties": {
+          "measurements": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 10000,
+            "minItems": 10,
+            "title": "Measurements",
+            "description": "Measurements in time order (at least 10)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "measurements"
+        ],
+        "title": "ControlChartIn",
+        "example": {
+          "measurements": [
+            25.003,
+            24.99,
+            25.008,
+            25.009,
+            24.981,
+            24.987,
+            25.001,
+            24.997,
+            25.0,
+            24.991,
+            25.009,
+            25.008,
+            25.0,
+            25.012,
+            24.996,
+            24.992,
+            25.004,
+            25.006,
+            24.999,
+            25.002
+          ]
+        }
+      },
+      "ControlChartOut": {
+        "properties": {
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "individuals_chart": {
+            "$ref": "#/components/schemas/ChartLimits"
+          },
+          "moving_range_chart": {
+            "$ref": "#/components/schemas/ChartLimits"
+          },
+          "sigma_estimate": {
+            "type": "number",
+            "title": "Sigma Estimate"
+          },
+          "excluded_from_limits": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Excluded From Limits",
+            "description": "Indices of points left out when calculating the revised control limits (they still appear as signals)"
+          },
+          "in_control": {
+            "type": "boolean",
+            "title": "In Control"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/Signal"
+            },
+            "type": "array",
+            "title": "Signals"
+          },
+          "interpretation": {
+            "type": "string",
+            "title": "Interpretation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "n",
+          "individuals_chart",
+          "moving_range_chart",
+          "sigma_estimate",
+          "excluded_from_limits",
+          "in_control",
+          "signals",
+          "interpretation"
+        ],
+        "title": "ControlChartOut"
+      },
+      "ErrorOut": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "detail"
+        ],
+        "title": "ErrorOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "NotFoundOut": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "NotFoundOut"
+      },
+      "Outlier": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score",
+            "description": "z-score, or distance beyond the nearest fence in IQR units"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "value",
+          "score"
+        ],
+        "title": "Outlier"
+      },
+      "OutlierIn": {
+        "properties": {
+          "measurements": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "maxItems": 10000,
+            "minItems": 10,
+            "title": "Measurements",
+            "description": "Measurements in time order (at least 10)."
+          },
+          "method": {
+            "$ref": "#/components/schemas/OutlierMethod",
+            "description": "'iqr' (Tukey fences) or 'zscore'",
+            "default": "iqr"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 10.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold",
+            "description": "IQR multiplier (default 1.5) or z-score cut-off (default 3.0)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "measurements"
+        ],
+        "title": "OutlierIn",
+        "example": {
+          "measurements": [
+            25.003,
+            24.99,
+            25.008,
+            25.009,
+            24.981,
+            24.987,
+            25.001,
+            24.997,
+            25.0,
+            24.991,
+            25.009,
+            25.008,
+            25.0,
+            25.012,
+            24.996,
+            25.15
+          ],
+          "method": "iqr",
+          "threshold": 1.5
+        }
+      },
+      "OutlierMethod": {
+        "type": "string",
+        "enum": [
+          "iqr",
+          "zscore"
+        ],
+        "title": "OutlierMethod"
+      },
+      "OutlierOut": {
+        "properties": {
+          "method": {
+            "$ref": "#/components/schemas/OutlierMethod"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "lower_bound": {
+            "type": "number",
+            "title": "Lower Bound"
+          },
+          "upper_bound": {
+            "type": "number",
+            "title": "Upper Bound"
+          },
+          "n": {
+            "type": "integer",
+            "title": "N"
+          },
+          "n_outliers": {
+            "type": "integer",
+            "title": "N Outliers"
+          },
+          "outliers": {
+            "items": {
+              "$ref": "#/components/schemas/Outlier"
+            },
+            "type": "array",
+            "title": "Outliers"
+          },
+          "mean_with_outliers": {
+            "type": "number",
+            "title": "Mean With Outliers"
+          },
+          "mean_without_outliers": {
+            "type": "number",
+            "title": "Mean Without Outliers"
+          },
+          "std_with_outliers": {
+            "type": "number",
+            "title": "Std With Outliers"
+          },
+          "std_without_outliers": {
+            "type": "number",
+            "title": "Std Without Outliers"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "threshold",
+          "lower_bound",
+          "upper_bound",
+          "n",
+          "n_outliers",
+          "outliers",
+          "mean_with_outliers",
+          "mean_without_outliers",
+          "std_with_outliers",
+          "std_without_outliers"
+        ],
+        "title": "OutlierOut"
+      },
+      "Problem": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "Problem"
+      },
+      "Shift": {
+        "type": "string",
+        "enum": [
+          "Morning",
+          "Evening",
+          "Night"
+        ],
+        "title": "Shift"
+      },
+      "Signal": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "rule": {
+            "type": "string",
+            "title": "Rule"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "value",
+          "rule"
+        ],
+        "title": "Signal"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ValidationErrorOut": {
+        "properties": {
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "default": "Invalid input"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/Problem"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "problems"
+        ],
+        "title": "ValidationErrorOut"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "General",
+      "description": "Welcome and health endpoints."
+    },
+    {
+      "name": "Dataset",
+      "description": "Browse and summarise the sample shaft diameter dataset."
+    },
+    {
+      "name": "Custom Actions",
+      "description": "Data science actions: capability analysis, control charts and outlier detection. They accept any list of measurements, so they work on your own data too."
+    }
+  ]
+}
