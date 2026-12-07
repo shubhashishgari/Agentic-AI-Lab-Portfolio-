@@ -1,0 +1,9 @@
+# Secrets
+.env
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
