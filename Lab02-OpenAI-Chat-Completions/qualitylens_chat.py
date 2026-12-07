@@ -184,6 +184,14 @@ def call_chat(client, messages, model, temperature=0.3, max_tokens=1500,
                 f"Model '{model}' was not found. Use choose_model() to pick an available one."
             ) from err
         except BadRequestError as err:
+            # Gemini's endpoint answers an invalid key with 400 (Bad Request),
+            # not 401, so check the error details for a key problem first.
+            # (Found in the first test run, where 7d showed only "Error code: 400".)
+            details = f"{err.message} {getattr(err, 'body', '')}".lower()
+            if "api key" in details or "api_key" in details:
+                raise QualityLensError(
+                    "The API key was rejected. Check the GEMINI_API_KEY secret."
+                ) from err
             raise QualityLensError(f"The request was rejected: {err.message}") from err
 
 

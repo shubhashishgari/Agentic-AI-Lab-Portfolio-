@@ -122,6 +122,24 @@ def test_bad_key_is_not_retried():
     assert len(client.calls) == 1
 
 
+def test_invalid_key_reported_as_400_is_recognised():
+    """Gemini returns 400 for a bad key; the user should still be told it is the key."""
+    err = api_error(openai.BadRequestError, "Error code: 400")
+    err.body = [{"error": {"message": "API key not valid. Please pass a valid API key.",
+                           "status": "INVALID_ARGUMENT"}}]
+    client = FakeClient([err])
+    with pytest.raises(ql.QualityLensError, match="API key was rejected"):
+        ql.call_chat(client, [{"role": "user", "content": "hi"}], "m", verbose=False)
+
+
+def test_other_bad_request_keeps_its_message():
+    err = api_error(openai.BadRequestError, "Error code: 400 - temperature out of range")
+    err.body = None
+    client = FakeClient([err])
+    with pytest.raises(ql.QualityLensError, match="request was rejected"):
+        ql.call_chat(client, [{"role": "user", "content": "hi"}], "m", verbose=False)
+
+
 def test_unknown_model_message():
     err = api_error(openai.NotFoundError, "no model")
     client = FakeClient([err])
