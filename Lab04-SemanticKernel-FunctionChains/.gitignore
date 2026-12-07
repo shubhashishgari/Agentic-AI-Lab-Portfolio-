@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets (not used in this lab, kept out just in case)
+.env
+
+# Editor
+.vscode/
+.ipynb_checkpoints/
+
+# Outputs from ad-hoc runs; the submitted outputs/ demo run is committed
+outputs/tmp_*/

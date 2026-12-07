@@ -1,0 +1,21 @@
+{
+  "name": "case_4",
+  "status": "failed",
+  "steps": [
+    {
+      "step": 1,
+      "function": "data.load_measurements",
+      "ms": 1.61,
+      "output_chars": 788
+    },
+    {
+      "step": 2,
+      "function": "data.clean_measurements",
+      "ms": 0.19,
+      "output_chars": 378
+    }
+  ],
+  "error": "spc.check_stability failed: PluginInputError: Only 6 clean measurements; at least 10 are needed for control limits.",
+  "failed_step": "spc.check_stability",
+  "seconds": 0.0022
+}

@@ -1,0 +1,39 @@
+{
+  "name": "report_messy_M1",
+  "status": "completed",
+  "steps": [
+    {
+      "step": 1,
+      "function": "data.load_measurements",
+      "ms": 1.55,
+      "output_chars": 4618
+    },
+    {
+      "step": 2,
+      "function": "data.clean_measurements",
+      "ms": 0.26,
+      "output_chars": 1849
+    },
+    {
+      "step": 3,
+      "function": "spc.check_stability",
+      "ms": 0.16,
+      "output_chars": 2132
+    },
+    {
+      "step": 4,
+      "function": "spc.assess_capability",
+      "ms": 0.12,
+      "output_chars": 2382
+    },
+    {
+      "step": 5,
+      "function": "report.write_report",
+      "ms": 0.12,
+      "output_chars": 972
+    }
+  ],
+  "error": null,
+  "failed_step": null,
+  "seconds": 0.0028
+}

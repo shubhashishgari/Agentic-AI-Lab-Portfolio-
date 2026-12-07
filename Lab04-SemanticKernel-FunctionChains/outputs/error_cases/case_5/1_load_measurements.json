@@ -1,0 +1,158 @@
+{
+  "stage": "loaded",
+  "source": "test_constant.csv",
+  "machine_id": "M1",
+  "n_rows": 30,
+  "records": [
+    {
+      "sample_id": "M1-001",
+      "timestamp": "2026-11-02T08:00:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-002",
+      "timestamp": "2026-11-02T08:15:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-003",
+      "timestamp": "2026-11-02T08:30:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-004",
+      "timestamp": "2026-11-02T08:45:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-005",
+      "timestamp": "2026-11-02T09:00:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-006",
+      "timestamp": "2026-11-02T09:15:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-007",
+      "timestamp": "2026-11-02T09:30:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-008",
+      "timestamp": "2026-11-02T09:45:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-009",
+      "timestamp": "2026-11-02T10:00:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-010",
+      "timestamp": "2026-11-02T10:15:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-011",
+      "timestamp": "2026-11-02T10:30:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-012",
+      "timestamp": "2026-11-02T10:45:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-013",
+      "timestamp": "2026-11-02T11:00:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-014",
+      "timestamp": "2026-11-02T11:15:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-015",
+      "timestamp": "2026-11-02T11:30:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-016",
+      "timestamp": "2026-11-02T11:45:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-017",
+      "timestamp": "2026-11-02T12:00:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-018",
+      "timestamp": "2026-11-02T12:15:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-019",
+      "timestamp": "2026-11-02T12:30:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-020",
+      "timestamp": "2026-11-02T12:45:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-021",
+      "timestamp": "2026-11-02T13:00:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-022",
+      "timestamp": "2026-11-02T13:15:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-023",
+      "timestamp": "2026-11-02T13:30:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-024",
+      "timestamp": "2026-11-02T13:45:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-025",
+      "timestamp": "2026-11-02T14:00:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-026",
+      "timestamp": "2026-11-02T14:15:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-027",
+      "timestamp": "2026-11-02T14:30:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-028",
+      "timestamp": "2026-11-02T14:45:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-029",
+      "timestamp": "2026-11-02T15:00:00",
+      "raw_value": "25.0"
+    },
+    {
+      "sample_id": "M1-030",
+      "timestamp": "2026-11-02T15:15:00",
+      "raw_value": "25.0"
+    }
+  ]
+}

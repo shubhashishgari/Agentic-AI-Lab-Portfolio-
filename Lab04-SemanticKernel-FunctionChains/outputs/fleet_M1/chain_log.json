@@ -1,0 +1,33 @@
+{
+  "name": "fleet_M1",
+  "status": "completed",
+  "steps": [
+    {
+      "step": 1,
+      "function": "data.load_measurements",
+      "ms": 2.08,
+      "output_chars": 11406
+    },
+    {
+      "step": 2,
+      "function": "data.clean_measurements",
+      "ms": 0.31,
+      "output_chars": 2914
+    },
+    {
+      "step": 3,
+      "function": "spc.check_stability",
+      "ms": 0.19,
+      "output_chars": 3199
+    },
+    {
+      "step": 4,
+      "function": "spc.assess_capability",
+      "ms": 0.14,
+      "output_chars": 3448
+    }
+  ],
+  "error": null,
+  "failed_step": null,
+  "seconds": 0.0033
+}

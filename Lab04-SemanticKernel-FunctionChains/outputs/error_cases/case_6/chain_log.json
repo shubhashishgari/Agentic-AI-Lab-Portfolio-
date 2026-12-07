@@ -1,0 +1,15 @@
+{
+  "name": "case_6",
+  "status": "failed",
+  "steps": [
+    {
+      "step": 1,
+      "function": "data.load_measurements",
+      "ms": 2.22,
+      "output_chars": 11406
+    }
+  ],
+  "error": "data.clean_measurements failed: PluginInputError: LSL (25.05) must be smaller than USL (24.95).",
+  "failed_step": "data.clean_measurements",
+  "seconds": 0.0029
+}

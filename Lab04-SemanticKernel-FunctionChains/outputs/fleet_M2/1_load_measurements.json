@@ -1,0 +1,508 @@
+{
+  "stage": "loaded",
+  "source": "shaft_diameters.csv",
+  "machine_id": "M2",
+  "n_rows": 100,
+  "records": [
+    {
+      "sample_id": "M2-001",
+      "timestamp": "2026-11-02T08:00:00",
+      "raw_value": "25.0093"
+    },
+    {
+      "sample_id": "M2-002",
+      "timestamp": "2026-11-02T08:15:00",
+      "raw_value": "25.0224"
+    },
+    {
+      "sample_id": "M2-003",
+      "timestamp": "2026-11-02T08:30:00",
+      "raw_value": "25.029"
+    },
+    {
+      "sample_id": "M2-004",
+      "timestamp": "2026-11-02T08:45:00",
+      "raw_value": "25.0341"
+    },
+    {
+      "sample_id": "M2-005",
+      "timestamp": "2026-11-02T09:00:00",
+      "raw_value": "25.0315"
+    },
+    {
+      "sample_id": "M2-006",
+      "timestamp": "2026-11-02T09:15:00",
+      "raw_value": "25.0496"
+    },
+    {
+      "sample_id": "M2-007",
+      "timestamp": "2026-11-02T09:30:00",
+      "raw_value": "25.0282"
+    },
+    {
+      "sample_id": "M2-008",
+      "timestamp": "2026-11-02T09:45:00",
+      "raw_value": "25.0204"
+    },
+    {
+      "sample_id": "M2-009",
+      "timestamp": "2026-11-02T10:00:00",
+      "raw_value": "25.0437"
+    },
+    {
+      "sample_id": "M2-010",
+      "timestamp": "2026-11-02T10:15:00",
+      "raw_value": "25.0145"
+    },
+    {
+      "sample_id": "M2-011",
+      "timestamp": "2026-11-02T10:30:00",
+      "raw_value": "25.0347"
+    },
+    {
+      "sample_id": "M2-012",
+      "timestamp": "2026-11-02T10:45:00",
+      "raw_value": "25.0154"
+    },
+    {
+      "sample_id": "M2-013",
+      "timestamp": "2026-11-02T11:00:00",
+      "raw_value": "25.0285"
+    },
+    {
+      "sample_id": "M2-014",
+      "timestamp": "2026-11-02T11:15:00",
+      "raw_value": "25.0053"
+    },
+    {
+      "sample_id": "M2-015",
+      "timestamp": "2026-11-02T11:30:00",
+      "raw_value": "25.034"
+    },
+    {
+      "sample_id": "M2-016",
+      "timestamp": "2026-11-02T11:45:00",
+      "raw_value": "25.0234"
+    },
+    {
+      "sample_id": "M2-017",
+      "timestamp": "2026-11-02T12:00:00",
+      "raw_value": "25.0153"
+    },
+    {
+      "sample_id": "M2-018",
+      "timestamp": "2026-11-02T12:15:00",
+      "raw_value": "25.0418"
+    },
+    {
+      "sample_id": "M2-019",
+      "timestamp": "2026-11-02T12:30:00",
+      "raw_value": "25.0327"
+    },
+    {
+      "sample_id": "M2-020",
+      "timestamp": "2026-11-02T12:45:00",
+      "raw_value": "25.0255"
+    },
+    {
+      "sample_id": "M2-021",
+      "timestamp": "2026-11-02T13:00:00",
+      "raw_value": "25.0175"
+    },
+    {
+      "sample_id": "M2-022",
+      "timestamp": "2026-11-02T13:15:00",
+      "raw_value": "25.0246"
+    },
+    {
+      "sample_id": "M2-023",
+      "timestamp": "2026-11-02T13:30:00",
+      "raw_value": "25.0234"
+    },
+    {
+      "sample_id": "M2-024",
+      "timestamp": "2026-11-02T13:45:00",
+      "raw_value": "25.0322"
+    },
+    {
+      "sample_id": "M2-025",
+      "timestamp": "2026-11-02T14:00:00",
+      "raw_value": "25.033"
+    },
+    {
+      "sample_id": "M2-026",
+      "timestamp": "2026-11-02T14:15:00",
+      "raw_value": "25.0183"
+    },
+    {
+      "sample_id": "M2-027",
+      "timestamp": "2026-11-02T14:30:00",
+      "raw_value": "25.0195"
+    },
+    {
+      "sample_id": "M2-028",
+      "timestamp": "2026-11-02T14:45:00",
+      "raw_value": "25.0197"
+    },
+    {
+      "sample_id": "M2-029",
+      "timestamp": "2026-11-02T15:00:00",
+      "raw_value": "25.0115"
+    },
+    {
+      "sample_id": "M2-030",
+      "timestamp": "2026-11-02T15:15:00",
+      "raw_value": "25.0191"
+    },
+    {
+      "sample_id": "M2-031",
+      "timestamp": "2026-11-02T15:30:00",
+      "raw_value": "25.0241"
+    },
+    {
+      "sample_id": "M2-032",
+      "timestamp": "2026-11-02T15:45:00",
+      "raw_value": "25.0319"
+    },
+    {
+      "sample_id": "M2-033",
+      "timestamp": "2026-11-02T16:00:00",
+      "raw_value": "25.0382"
+    },
+    {
+      "sample_id": "M2-034",
+      "timestamp": "2026-11-02T16:15:00",
+      "raw_value": "25.0169"
+    },
+    {
+      "sample_id": "M2-035",
+      "timestamp": "2026-11-02T16:30:00",
+      "raw_value": "25.0305"
+    },
+    {
+      "sample_id": "M2-036",
+      "timestamp": "2026-11-02T16:45:00",
+      "raw_value": "25.0206"
+    },
+    {
+      "sample_id": "M2-037",
+      "timestamp": "2026-11-02T17:00:00",
+      "raw_value": "25.0458"
+    },
+    {
+      "sample_id": "M2-038",
+      "timestamp": "2026-11-02T17:15:00",
+      "raw_value": "25.0245"
+    },
+    {
+      "sample_id": "M2-039",
+      "timestamp": "2026-11-02T17:30:00",
+      "raw_value": "25.03"
+    },
+    {
+      "sample_id": "M2-040",
+      "timestamp": "2026-11-02T17:45:00",
+      "raw_value": "25.0156"
+    },
+    {
+      "sample_id": "M2-041",
+      "timestamp": "2026-11-02T18:00:00",
+      "raw_value": "25.0169"
+    },
+    {
+      "sample_id": "M2-042",
+      "timestamp": "2026-11-02T18:15:00",
+      "raw_value": "25.027"
+    },
+    {
+      "sample_id": "M2-043",
+      "timestamp": "2026-11-02T18:30:00",
+      "raw_value": "25.0212"
+    },
+    {
+      "sample_id": "M2-044",
+      "timestamp": "2026-11-02T18:45:00",
+      "raw_value": "25.0285"
+    },
+    {
+      "sample_id": "M2-045",
+      "timestamp": "2026-11-02T19:00:00",
+      "raw_value": "25.0094"
+    },
+    {
+      "sample_id": "M2-046",
+      "timestamp": "2026-11-02T19:15:00",
+      "raw_value": "25.0316"
+    },
+    {
+      "sample_id": "M2-047",
+      "timestamp": "2026-11-02T19:30:00",
+      "raw_value": "25.016"
+    },
+    {
+      "sample_id": "M2-048",
+      "timestamp": "2026-11-02T19:45:00",
+      "raw_value": "25.0422"
+    },
+    {
+      "sample_id": "M2-049",
+      "timestamp": "2026-11-02T20:00:00",
+      "raw_value": "25.0221"
+    },
+    {
+      "sample_id": "M2-050",
+      "timestamp": "2026-11-02T20:15:00",
+      "raw_value": "25.036"
+    },
+    {
+      "sample_id": "M2-051",
+      "timestamp": "2026-11-02T20:30:00",
+      "raw_value": "25.0111"
+    },
+    {
+      "sample_id": "M2-052",
+      "timestamp": "2026-11-02T20:45:00",
+      "raw_value": "25.0293"
+    },
+    {
+      "sample_id": "M2-053",
+      "timestamp": "2026-11-02T21:00:00",
+      "raw_value": "25.0161"
+    },
+    {
+      "sample_id": "M2-054",
+      "timestamp": "2026-11-02T21:15:00",
+      "raw_value": "25.0201"
+    },
+    {
+      "sample_id": "M2-055",
+      "timestamp": "2026-11-02T21:30:00",
+      "raw_value": "25.0252"
+    },
+    {
+      "sample_id": "M2-056",
+      "timestamp": "2026-11-02T21:45:00",
+      "raw_value": "25.0218"
+    },
+    {
+      "sample_id": "M2-057",
+      "timestamp": "2026-11-02T22:00:00",
+      "raw_value": "25.0276"
+    },
+    {
+      "sample_id": "M2-058",
+      "timestamp": "2026-11-02T22:15:00",
+      "raw_value": "25.0325"
+    },
+    {
+      "sample_id": "M2-059",
+      "timestamp": "2026-11-02T22:30:00",
+      "raw_value": "25.0315"
+    },
+    {
+      "sample_id": "M2-060",
+      "timestamp": "2026-11-02T22:45:00",
+      "raw_value": "25.0241"
+    },
+    {
+      "sample_id": "M2-061",
+      "timestamp": "2026-11-02T23:00:00",
+      "raw_value": "25.0114"
+    },
+    {
+      "sample_id": "M2-062",
+      "timestamp": "2026-11-02T23:15:00",
+      "raw_value": "25.017"
+    },
+    {
+      "sample_id": "M2-063",
+      "timestamp": "2026-11-02T23:30:00",
+      "raw_value": "25.023"
+    },
+    {
+      "sample_id": "M2-064",
+      "timestamp": "2026-11-02T23:45:00",
+      "raw_value": "25.0038"
+    },
+    {
+      "sample_id": "M2-065",
+      "timestamp": "2026-11-03T00:00:00",
+      "raw_value": "25.0325"
+    },
+    {
+      "sample_id": "M2-066",
+      "timestamp": "2026-11-03T00:15:00",
+      "raw_value": "25.0226"
+    },
+    {
+      "sample_id": "M2-067",
+      "timestamp": "2026-11-03T00:30:00",
+      "raw_value": "25.0225"
+    },
+    {
+      "sample_id": "M2-068",
+      "timestamp": "2026-11-03T00:45:00",
+      "raw_value": "25.0345"
+    },
+    {
+      "sample_id": "M2-069",
+      "timestamp": "2026-11-03T01:00:00",
+      "raw_value": "25.0317"
+    },
+    {
+      "sample_id": "M2-070",
+      "timestamp": "2026-11-03T01:15:00",
+      "raw_value": "25.0272"
+    },
+    {
+      "sample_id": "M2-071",
+      "timestamp": "2026-11-03T01:30:00",
+      "raw_value": "25.015"
+    },
+    {
+      "sample_id": "M2-072",
+      "timestamp": "2026-11-03T01:45:00",
+      "raw_value": "25.0281"
+    },
+    {
+      "sample_id": "M2-073",
+      "timestamp": "2026-11-03T02:00:00",
+      "raw_value": "25.0285"
+    },
+    {
+      "sample_id": "M2-074",
+      "timestamp": "2026-11-03T02:15:00",
+      "raw_value": "25.0162"
+    },
+    {
+      "sample_id": "M2-075",
+      "timestamp": "2026-11-03T02:30:00",
+      "raw_value": "25.0354"
+    },
+    {
+      "sample_id": "M2-076",
+      "timestamp": "2026-11-03T02:45:00",
+      "raw_value": "25.0301"
+    },
+    {
+      "sample_id": "M2-077",
+      "timestamp": "2026-11-03T03:00:00",
+      "raw_value": "25.0053"
+    },
+    {
+      "sample_id": "M2-078",
+      "timestamp": "2026-11-03T03:15:00",
+      "raw_value": "25.0262"
+    },
+    {
+      "sample_id": "M2-079",
+      "timestamp": "2026-11-03T03:30:00",
+      "raw_value": "25.0124"
+    },
+    {
+      "sample_id": "M2-080",
+      "timestamp": "2026-11-03T03:45:00",
+      "raw_value": "25.0364"
+    },
+    {
+      "sample_id": "M2-081",
+      "timestamp": "2026-11-03T04:00:00",
+      "raw_value": "25.0331"
+    },
+    {
+      "sample_id": "M2-082",
+      "timestamp": "2026-11-03T04:15:00",
+      "raw_value": "25.014"
+    },
+    {
+      "sample_id": "M2-083",
+      "timestamp": "2026-11-03T04:30:00",
+      "raw_value": "25.0162"
+    },
+    {
+      "sample_id": "M2-084",
+      "timestamp": "2026-11-03T04:45:00",
+      "raw_value": "25.026"
+    },
+    {
+      "sample_id": "M2-085",
+      "timestamp": "2026-11-03T05:00:00",
+      "raw_value": "25.0226"
+    },
+    {
+      "sample_id": "M2-086",
+      "timestamp": "2026-11-03T05:15:00",
+      "raw_value": "25.0403"
+    },
+    {
+      "sample_id": "M2-087",
+      "timestamp": "2026-11-03T05:30:00",
+      "raw_value": "25.0324"
+    },
+    {
+      "sample_id": "M2-088",
+      "timestamp": "2026-11-03T05:45:00",
+      "raw_value": "25.0222"
+    },
+    {
+      "sample_id": "M2-089",
+      "timestamp": "2026-11-03T06:00:00",
+      "raw_value": "25.0308"
+    },
+    {
+      "sample_id": "M2-090",
+      "timestamp": "2026-11-03T06:15:00",
+      "raw_value": "25.0047"
+    },
+    {
+      "sample_id": "M2-091",
+      "timestamp": "2026-11-03T06:30:00",
+      "raw_value": "25.0281"
+    },
+    {
+      "sample_id": "M2-092",
+      "timestamp": "2026-11-03T06:45:00",
+      "raw_value": "25.0337"
+    },
+    {
+      "sample_id": "M2-093",
+      "timestamp": "2026-11-03T07:00:00",
+      "raw_value": "25.0232"
+    },
+    {
+      "sample_id": "M2-094",
+      "timestamp": "2026-11-03T07:15:00",
+      "raw_value": "25.0179"
+    },
+    {
+      "sample_id": "M2-095",
+      "timestamp": "2026-11-03T07:30:00",
+      "raw_value": "25.0307"
+    },
+    {
+      "sample_id": "M2-096",
+      "timestamp": "2026-11-03T07:45:00",
+      "raw_value": "25.0446"
+    },
+    {
+      "sample_id": "M2-097",
+      "timestamp": "2026-11-03T08:00:00",
+      "raw_value": "25.027"
+    },
+    {
+      "sample_id": "M2-098",
+      "timestamp": "2026-11-03T08:15:00",
+      "raw_value": "25.0138"
+    },
+    {
+      "sample_id": "M2-099",
+      "timestamp": "2026-11-03T08:30:00",
+      "raw_value": "25.0395"
+    },
+    {
+      "sample_id": "M2-100",
+      "timestamp": "2026-11-03T08:45:00",
+      "raw_value": "25.0062"
+    }
+  ]
+}
