@@ -9,5 +9,6 @@ All labs follow one application: **QualityLens**, an assistant that helps qualit
 | 1 | [`Lab01-Custom-Gemini-Assistant`](Lab01-Custom-Gemini-Assistant) | Custom assistant (Gemini Skill) with a persona and instructions, refined over three versions from test results |
 | 2 | [`Lab02-OpenAI-Chat-Completions`](Lab02-OpenAI-Chat-Completions) | Python assistant with the OpenAI SDK: secure keys, single and multi-turn chat, memory, exception handling |
 | 3 | [`Lab03-FastAPI-DataScience`](Lab03-FastAPI-DataScience) | FastAPI service that does the SPC calculations as custom actions, with an OpenAPI specification |
+| 4 | [`Lab04-SemanticKernel-FunctionChains`](Lab04-SemanticKernel-FunctionChains) | Semantic Kernel plugins and a service wrapper that chain load, clean, stability, capability and report into one automated workflow |
 
 No API keys are stored in this repository. Keys are read from Colab Secrets or environment variables.
