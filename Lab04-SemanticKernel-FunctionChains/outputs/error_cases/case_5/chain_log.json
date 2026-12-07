@@ -1,0 +1,21 @@
+{
+  "name": "case_5",
+  "status": "failed",
+  "steps": [
+    {
+      "step": 1,
+      "function": "data.load_measurements",
+      "ms": 1.49,
+      "output_chars": 3413
+    },
+    {
+      "step": 2,
+      "function": "data.clean_measurements",
+      "ms": 0.22,
+      "output_chars": 940
+    }
+  ],
+  "error": "spc.check_stability failed: PluginInputError: All consecutive measurements are identical, so there is no variation to analyse.",
+  "failed_step": "spc.check_stability",
+  "seconds": 0.0021
+}

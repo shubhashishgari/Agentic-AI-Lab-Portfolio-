@@ -1,0 +1,8 @@
+{
+  "name": "case_1",
+  "status": "failed",
+  "steps": [],
+  "error": "data.load_measurements failed: PluginInputError: File not found: data/no_such_file.csv",
+  "failed_step": "data.load_measurements",
+  "seconds": 0.0001
+}

@@ -1,0 +1,39 @@
+{
+  "name": "report_M2",
+  "status": "completed",
+  "steps": [
+    {
+      "step": 1,
+      "function": "data.load_measurements",
+      "ms": 2.17,
+      "output_chars": 11402
+    },
+    {
+      "step": 2,
+      "function": "data.clean_measurements",
+      "ms": 0.53,
+      "output_chars": 2910
+    },
+    {
+      "step": 3,
+      "function": "spc.check_stability",
+      "ms": 0.23,
+      "output_chars": 3194
+    },
+    {
+      "step": 4,
+      "function": "spc.assess_capability",
+      "ms": 0.16,
+      "output_chars": 3446
+    },
+    {
+      "step": 5,
+      "function": "report.write_report",
+      "ms": 0.08,
+      "output_chars": 584
+    }
+  ],
+  "error": null,
+  "failed_step": null,
+  "seconds": 0.0038
+}

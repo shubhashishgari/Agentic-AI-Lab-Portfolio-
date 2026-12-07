@@ -1,0 +1,4 @@
+machine,n_clean,removed,in_control,signals,mean,cp,cpk,verdict
+M1,100,0,True,0,24.99991,1.719,1.716,Capable
+M2,100,0,True,0,25.02493,1.516,0.76,Not capable
+M3,99,1,False,8,25.00571,1.53,,"Not assessed: the process is unstable, so Cpk is not valid yet"

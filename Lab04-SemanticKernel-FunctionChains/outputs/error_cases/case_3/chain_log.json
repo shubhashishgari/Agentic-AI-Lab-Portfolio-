@@ -1,0 +1,8 @@
+{
+  "name": "case_3",
+  "status": "failed",
+  "steps": [],
+  "error": "data.load_measurements failed: PluginInputError: No rows for machine 'M9'. Available: M1, M2, M3.",
+  "failed_step": "data.load_measurements",
+  "seconds": 0.0016
+}

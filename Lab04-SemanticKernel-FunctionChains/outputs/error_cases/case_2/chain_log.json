@@ -1,0 +1,8 @@
+{
+  "name": "case_2",
+  "status": "failed",
+  "steps": [],
+  "error": "data.load_measurements failed: PluginInputError: test_wrong_column.csv is missing column(s): diameter_mm. Found: sample_id, timestamp, machine_id, shift, operator, diameter.",
+  "failed_step": "data.load_measurements",
+  "seconds": 0.0008
+}

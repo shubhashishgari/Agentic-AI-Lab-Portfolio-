@@ -1,0 +1,289 @@
+Console output of the Colab run on 7 December 2026 (Python 3.13, semantic-kernel 1.47.0)
+
+$ !python main.py --list
+
+==============================================================================
+Registered Semantic Kernel functions
+==============================================================================
+- data.clean_measurements(dataset_json: str, lsl: float, usl: float)
+    Remove missing, non-numeric, impossible and gross-error values, keeping a log of each removal.
+- data.load_measurements(file_path: str, machine_id: str)
+    Load diameter measurements for one machine from a CSV file.
+- spc.assess_capability(stability_json: str)
+    Calculate Cp and Cpk from the stability result. Cpk is only valid for a stable process.
+- spc.check_stability(clean_json: str)
+    Build an Individuals and Moving Range chart and find special-cause signals.
+- report.write_report(capability_json: str)
+    Write a Markdown shift report from the capability result.
+
+$ !python main.py
+
+==============================================================================
+Registered Semantic Kernel functions
+==============================================================================
+- data.clean_measurements(dataset_json: str, lsl: float, usl: float)
+    Remove missing, non-numeric, impossible and gross-error values, keeping a log of each removal.
+- data.load_measurements(file_path: str, machine_id: str)
+    Load diameter measurements for one machine from a CSV file.
+- spc.assess_capability(stability_json: str)
+    Calculate Cp and Cpk from the stability result. Cpk is only valid for a stable process.
+- spc.check_stability(clean_json: str)
+    Build an Individuals and Moving Range chart and find special-cause signals.
+- report.write_report(capability_json: str)
+    Write a Markdown shift report from the capability result.
+
+==============================================================================
+Demo 1: running each function on its own (machine M1)
+==============================================================================
+load_measurements  -> 100 records, first: {'sample_id': 'M1-001', 'timestamp': '2026-11-02T08:00:00', 'raw_value': '25.0019'}
+clean_measurements -> 100 clean values, 0 removed
+check_stability    -> centre 24.99991, limits 24.97083 to 25.02899, in control: True
+assess_capability  -> Cp 1.719, Cpk 1.716, verdict: Capable
+write_report       -> 18 lines of Markdown
+
+==============================================================================
+Demo 2: the full five-step chain for each machine
+==============================================================================
+
+=== Chain 'report_M1': data.load_measurements -> data.clean_measurements -> spc.check_stability -> spc.assess_capability -> report.write_report ===
+  [1] data.load_measurements   ok (   5.6 ms)  {'stage': 'loaded', 'source': 'shaft_diameters.csv', 'machine_id': 'M1', 'n_rows': 100}
+  [2] data.clean_measurements  ok (   0.8 ms)  stage=cleaned n_raw=100 n_clean=100 removed=0
+  [3] spc.check_stability      ok (   0.6 ms)  stage=stability_checked n=100 limits=[24.97083, 25.02899] in_control=True signals=0
+  [4] spc.assess_capability    ok (   0.4 ms)  stage=capability_assessed Cp=1.719 Cpk=1.716 verdict='Capable'
+  [5] report.write_report      ok (   0.2 ms)  # Shift quality report: machine M1
+  -> completed in 0.009 s
+
+=== Chain 'report_M2': data.load_measurements -> data.clean_measurements -> spc.check_stability -> spc.assess_capability -> report.write_report ===
+  [1] data.load_measurements   ok (   5.7 ms)  {'stage': 'loaded', 'source': 'shaft_diameters.csv', 'machine_id': 'M2', 'n_rows': 100}
+  [2] data.clean_measurements  ok (   0.9 ms)  stage=cleaned n_raw=100 n_clean=100 removed=0
+  [3] spc.check_stability      ok (   0.5 ms)  stage=stability_checked n=100 limits=[24.99195, 25.05792] in_control=True signals=0
+  [4] spc.assess_capability    ok (   0.4 ms)  stage=capability_assessed Cp=1.516 Cpk=0.76 verdict='Not capable'
+  [5] report.write_report      ok (   0.2 ms)  # Shift quality report: machine M2
+  -> completed in 0.009 s
+
+=== Chain 'report_M3': data.load_measurements -> data.clean_measurements -> spc.check_stability -> spc.assess_capability -> report.write_report ===
+  [1] data.load_measurements   ok (   4.6 ms)  {'stage': 'loaded', 'source': 'shaft_diameters.csv', 'machine_id': 'M3', 'n_rows': 100}
+  [2] data.clean_measurements  ok (   0.8 ms)  stage=cleaned n_raw=100 n_clean=99 removed=1
+  [3] spc.check_stability      ok (   0.6 ms)  stage=stability_checked n=99 limits=[24.97303, 25.0384] in_control=False signals=8
+  [4] spc.assess_capability    ok (   0.4 ms)  stage=capability_assessed Cp=1.53 Cpk=None verdict='Not assessed: the process is unstable, so Cpk is not valid yet'
+  [5] report.write_report      ok (   0.2 ms)  # Shift quality report: machine M3
+  -> completed in 0.008 s
+
+Final output of the M3 chain (outputs/report_M3/5_write_report.md):
+
+# Shift quality report: machine M3
+
+**Verdict:** Not assessed: the process is unstable, so Cpk is not valid yet
+
+Source: `shaft_diameters.csv` | Spec: 24.95 to 25.05 mm
+
+## 1. Data cleaning
+100 rows read, 99 kept, 1 removed.
+- M3-046: `25.15` (gross error: 0.1453 mm from the median, more than the tolerance width (0.10 mm))
+
+## 2. Stability (Individuals and Moving Range chart)
+Centre line 25.00571 mm, control limits 24.97303 to 25.0384 mm, MR-bar 0.01229 mm.
+In control: **no** (8 signal(s): Rule 1, Rule 2, Rule 3)
+- M3-044 = 25.0016 mm, Rule 2: 8 points in a row below centre
+- M3-071 = 25.0022 mm, Rule 2: 8 points in a row below centre
+- M3-074 = 25.027 mm, Rule 3: 6 points steadily increasing
+- M3-079 = 25.0307 mm, Rule 2: 8 points in a row above centre
+- M3-092 = 25.0542 mm, Rule 1: outside control limits
+- M3-094 = 25.0412 mm, Rule 1: outside control limits
+- M3-095 = 25.0314 mm, Rule 2: 8 points in a row above centre
+- M3-100 = 25.0427 mm, Rule 1: outside control limits
+
+## 3. Capability
+Mean 25.00571 mm (+0.0057 from centre), Cp 1.53, Cpk not valid (would be 1.35 if stable), 1 reading(s) out of spec.
+
+## 4. Recommended actions
+1. Check the 1 removed reading(s) at the source: gauge, data entry or file export.
+2. A steady trend points to tool wear or warm-up: inspect the tool and set a wear-offset schedule.
+3. A run on one side of the centre points to a shift: check the last setup, tool change or material lot.
+4. Investigate each point outside the control limits before trusting any capability figure.
+
+
+==============================================================================
+Demo 3: fleet summary (same chain, three machines, one table)
+==============================================================================
+
+=== Chain 'fleet_M1': data.load_measurements -> data.clean_measurements -> spc.check_stability -> spc.assess_capability ===
+  [1] data.load_measurements   ok (   4.7 ms)  {'stage': 'loaded', 'source': 'shaft_diameters.csv', 'machine_id': 'M1', 'n_rows': 100}
+  [2] data.clean_measurements  ok (   0.8 ms)  stage=cleaned n_raw=100 n_clean=100 removed=0
+  [3] spc.check_stability      ok (   0.5 ms)  stage=stability_checked n=100 limits=[24.97083, 25.02899] in_control=True signals=0
+  [4] spc.assess_capability    ok (   0.4 ms)  stage=capability_assessed Cp=1.719 Cpk=1.716 verdict='Capable'
+  -> completed in 0.008 s
+
+=== Chain 'fleet_M2': data.load_measurements -> data.clean_measurements -> spc.check_stability -> spc.assess_capability ===
+  [1] data.load_measurements   ok (   4.8 ms)  {'stage': 'loaded', 'source': 'shaft_diameters.csv', 'machine_id': 'M2', 'n_rows': 100}
+  [2] data.clean_measurements  ok (   0.8 ms)  stage=cleaned n_raw=100 n_clean=100 removed=0
+  [3] spc.check_stability      ok (   0.5 ms)  stage=stability_checked n=100 limits=[24.99195, 25.05792] in_control=True signals=0
+  [4] spc.assess_capability    ok (   0.4 ms)  stage=capability_assessed Cp=1.516 Cpk=0.76 verdict='Not capable'
+  -> completed in 0.008 s
+
+=== Chain 'fleet_M3': data.load_measurements -> data.clean_measurements -> spc.check_stability -> spc.assess_capability ===
+  [1] data.load_measurements   ok (   5.2 ms)  {'stage': 'loaded', 'source': 'shaft_diameters.csv', 'machine_id': 'M3', 'n_rows': 100}
+  [2] data.clean_measurements  ok (   0.8 ms)  stage=cleaned n_raw=100 n_clean=99 removed=1
+  [3] spc.check_stability      ok (   0.6 ms)  stage=stability_checked n=99 limits=[24.97303, 25.0384] in_control=False signals=8
+  [4] spc.assess_capability    ok (   0.5 ms)  stage=capability_assessed Cp=1.53 Cpk=None verdict='Not assessed: the process is unstable, so Cpk is not valid yet'
+  -> completed in 0.009 s
+
+machine  clean removed  stable signals      mean    Cp    Cpk  verdict
+M1         100       0    True       0   24.9999  1.72   1.72  Capable
+M2         100       0    True       0   25.0249  1.52   0.76  Not capable
+M3          99       1   False       8   25.0057  1.53      -  Not assessed: the process is unstable, so Cpk is not valid yet
+
+Saved outputs/fleet_summary.csv
+
+==============================================================================
+Demo 4: a messy file (blank, text, negative and two typing errors)
+==============================================================================
+
+=== Chain 'report_messy_M1': data.load_measurements -> data.clean_measurements -> spc.check_stability -> spc.assess_capability -> report.write_report ===
+  [1] data.load_measurements   ok (   3.9 ms)  {'stage': 'loaded', 'source': 'test_messy_M1.csv', 'machine_id': 'M1', 'n_rows': 40}
+  [2] data.clean_measurements  ok (   0.6 ms)  stage=cleaned n_raw=40 n_clean=35 removed=5
+  [3] spc.check_stability      ok (   0.4 ms)  stage=stability_checked n=35 limits=[24.97532, 25.02587] in_control=True signals=0
+  [4] spc.assess_capability    ok (   0.4 ms)  stage=capability_assessed Cp=1.978 Cpk=1.955 verdict='Capable'
+  [5] report.write_report      ok (   0.2 ms)  # Shift quality report: machine M1
+  -> completed in 0.007 s
+
+Cleaning log:
+  M1-004: ''         missing or not a number
+  M1-010: 'n/a'      missing or not a number
+  M1-016: '-25.003'  impossible value (zero or negative)
+  M1-023: '250.02'   gross error: 225.0181 mm from the median, more than the tolerance width (0.10 mm)
+  M1-031: '2.5011'   gross error: 22.5008 mm from the median, more than the tolerance width (0.10 mm)
+
+==============================================================================
+Demo 5: manual execution vs the automated chain (machine M3)
+==============================================================================
+Manual (5 direct calls, results passed by hand):     5.6 ms
+Chain  (Semantic Kernel, one run_chain call):        8.7 ms (includes creating the kernel)
+Same final report: True
+The chain adds a little overhead but saves every intermediate result, logs timing per step and stops cleanly at the failing step, which the manual version does not.
+
+==============================================================================
+Demo 6: missing, incorrect and unexpected inputs
+==============================================================================
+1. File does not exist        -> failed at data.load_measurements
+   data.load_measurements failed: PluginInputError: File not found: data/no_such_file.csv
+2. Wrong column name          -> failed at data.load_measurements
+   data.load_measurements failed: PluginInputError: test_wrong_column.csv is missing column(s): diameter_mm. Found: sample_id, timestamp, machine_id, shift, operator, diameter.
+3. Machine not in file        -> failed at data.load_measurements
+   data.load_measurements failed: PluginInputError: No rows for machine 'M9'. Available: M1, M2, M3.
+4. Only 6 readings            -> failed at spc.check_stability
+   spc.check_stability failed: PluginInputError: Only 6 clean measurements; at least 10 are needed for control limits.
+5. No variation at all        -> failed at spc.check_stability
+   spc.check_stability failed: PluginInputError: All consecutive measurements are identical, so there is no variation to analyse.
+6. LSL above USL              -> failed at data.clean_measurements
+   data.clean_measurements failed: PluginInputError: LSL (25.05) must be smaller than USL (24.95).
+7. Unknown function           -> failed at spc.predict_future
+   Unknown function 'spc.predict_future'. Available: data.clean_measurements, data.load_measurements, spc.assess_capability, spc.check_stability, report.write_report.
+8. Steps in the wrong order   -> failed at spc.check_stability
+   spc.check_stability failed: PluginInputError: check_stability expects output from the 'cleaned' step, but received 'loaded'. Check the order of the function chain.
+
+==============================================================================
+Done. Intermediate and final results are in outputs/
+==============================================================================
+
+$ !python main.py --machine M2
+
+=== Chain 'cli_M2': data.load_measurements -> data.clean_measurements -> spc.check_stability -> spc.assess_capability -> report.write_report ===
+  [1] data.load_measurements   ok (   7.3 ms)  {'stage': 'loaded', 'source': 'shaft_diameters.csv', 'machine_id': 'M2', 'n_rows': 100}
+  [2] data.clean_measurements  ok (   0.8 ms)  stage=cleaned n_raw=100 n_clean=100 removed=0
+  [3] spc.check_stability      ok (   0.5 ms)  stage=stability_checked n=100 limits=[24.99195, 25.05792] in_control=True signals=0
+  [4] spc.assess_capability    ok (   0.4 ms)  stage=capability_assessed Cp=1.516 Cpk=0.76 verdict='Not capable'
+  [5] report.write_report      ok (   0.2 ms)  # Shift quality report: machine M2
+  -> completed in 0.011 s
+
+# Shift quality report: machine M2
+
+**Verdict:** Not capable
+
+Source: `shaft_diameters.csv` | Spec: 24.95 to 25.05 mm
+
+## 1. Data cleaning
+100 rows read, 100 kept, 0 removed.
+
+## 2. Stability (Individuals and Moving Range chart)
+Centre line 25.02493 mm, control limits 24.99195 to 25.05792 mm, MR-bar 0.0124 mm.
+In control: **yes**
+
+## 3. Capability
+Mean 25.02493 mm (+0.0249 from centre), Cp 1.52, Cpk 0.76, 0 reading(s) out of spec.
+
+## 4. Recommended actions
+1. Spread is fine (Cp 1.52) but the process sits +0.0249 mm off centre, closer to the upper limit: re-centre the machine.
+
+
+$ !python -m pytest -v tests
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-8.4.2, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /content/repo/Lab04-SemanticKernel-FunctionChains
+plugins: platformdirs-4.14.8, anyio-4.16.0, typeguard-4.6.1, langsmith-0.16.1
+collected 19 items                                                             
+
+tests/test_workflow.py::test_load_filters_one_machine PASSED             [  5%]
+tests/test_workflow.py::test_clean_removes_bad_values_with_reasons PASSED [ 10%]
+tests/test_workflow.py::test_clean_keeps_drift_but_removes_recording_error PASSED [ 15%]
+tests/test_workflow.py::test_stability_limits_match_hand_calculation PASSED [ 21%]
+tests/test_workflow.py::test_rules_detect_point_shift_and_trend PASSED   [ 26%]
+tests/test_workflow.py::test_cpk_withheld_when_unstable PASSED           [ 31%]
+tests/test_workflow.py::test_kernel_registers_five_functions PASSED      [ 36%]
+tests/test_workflow.py::test_full_chain_passes_output_forward_and_saves_each_step PASSED [ 42%]
+tests/test_workflow.py::test_chain_result_equals_manual_calls PASSED     [ 47%]
+tests/test_workflow.py::test_fleet_summary_verdicts PASSED               [ 52%]
+tests/test_workflow.py::test_chain_stops_at_failing_step[no_such_file.csv-M1-data.load_measurements-File not found] PASSED [ 57%]
+tests/test_workflow.py::test_chain_stops_at_failing_step[test_wrong_column.csv-M1-data.load_measurements-missing column] PASSED [ 63%]
+tests/test_workflow.py::test_chain_stops_at_failing_step[shaft_diameters.csv-M9-data.load_measurements-No rows for machine] PASSED [ 68%]
+tests/test_workflow.py::test_chain_stops_at_failing_step[test_too_few.csv-M2-spc.check_stability-at least 10] PASSED [ 73%]
+tests/test_workflow.py::test_chain_stops_at_failing_step[test_constant.csv-M1-spc.check_stability-no variation] PASSED [ 78%]
+tests/test_workflow.py::test_invalid_spec_rejected PASSED                [ 84%]
+tests/test_workflow.py::test_wrong_order_is_caught PASSED                [ 89%]
+tests/test_workflow.py::test_unknown_function_lists_available PASSED     [ 94%]
+tests/test_workflow.py::test_bad_json_between_steps PASSED               [100%]
+
+============================== 19 passed in 3.10s ==============================
+
+$ !find outputs -maxdepth 2 -type f | sort | head -40
+outputs/cli_M2/1_load_measurements.json
+outputs/cli_M2/2_clean_measurements.json
+outputs/cli_M2/3_check_stability.json
+outputs/cli_M2/4_assess_capability.json
+outputs/cli_M2/5_write_report.md
+outputs/cli_M2/chain_log.json
+outputs/fleet_M1/1_load_measurements.json
+outputs/fleet_M1/2_clean_measurements.json
+outputs/fleet_M1/3_check_stability.json
+outputs/fleet_M1/4_assess_capability.json
+outputs/fleet_M1/chain_log.json
+outputs/fleet_M2/1_load_measurements.json
+outputs/fleet_M2/2_clean_measurements.json
+outputs/fleet_M2/3_check_stability.json
+outputs/fleet_M2/4_assess_capability.json
+outputs/fleet_M2/chain_log.json
+outputs/fleet_M3/1_load_measurements.json
+outputs/fleet_M3/2_clean_measurements.json
+outputs/fleet_M3/3_check_stability.json
+outputs/fleet_M3/4_assess_capability.json
+outputs/fleet_M3/chain_log.json
+outputs/fleet_summary.csv
+outputs/.gitkeep
+outputs/report_M1/1_load_measurements.json
+outputs/report_M1/2_clean_measurements.json
+outputs/report_M1/3_check_stability.json
+outputs/report_M1/4_assess_capability.json
+outputs/report_M1/5_write_report.md
+outputs/report_M1/chain_log.json
+outputs/report_M2/1_load_measurements.json
+outputs/report_M2/2_clean_measurements.json
+outputs/report_M2/3_check_stability.json
+outputs/report_M2/4_assess_capability.json
+outputs/report_M2/5_write_report.md
+outputs/report_M2/chain_log.json
+outputs/report_M3/1_load_measurements.json
+outputs/report_M3/2_clean_measurements.json
+outputs/report_M3/3_check_stability.json
+outputs/report_M3/4_assess_capability.json
+outputs/report_M3/5_write_report.md

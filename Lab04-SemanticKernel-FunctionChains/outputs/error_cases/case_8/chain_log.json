@@ -1,0 +1,15 @@
+{
+  "name": "case_8",
+  "status": "failed",
+  "steps": [
+    {
+      "step": 1,
+      "function": "data.load_measurements",
+      "ms": 2.32,
+      "output_chars": 11406
+    }
+  ],
+  "error": "spc.check_stability failed: PluginInputError: check_stability expects output from the 'cleaned' step, but received 'loaded'. Check the order of the function chain.",
+  "failed_step": "spc.check_stability",
+  "seconds": 0.0027
+}

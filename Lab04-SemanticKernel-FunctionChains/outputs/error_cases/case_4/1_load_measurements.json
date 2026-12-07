@@ -1,0 +1,38 @@
+{
+  "stage": "loaded",
+  "source": "test_too_few.csv",
+  "machine_id": "M2",
+  "n_rows": 6,
+  "records": [
+    {
+      "sample_id": "M2-001",
+      "timestamp": "2026-11-02T08:00:00",
+      "raw_value": "25.0093"
+    },
+    {
+      "sample_id": "M2-002",
+      "timestamp": "2026-11-02T08:15:00",
+      "raw_value": "25.0224"
+    },
+    {
+      "sample_id": "M2-003",
+      "timestamp": "2026-11-02T08:30:00",
+      "raw_value": "25.029"
+    },
+    {
+      "sample_id": "M2-004",
+      "timestamp": "2026-11-02T08:45:00",
+      "raw_value": "25.0341"
+    },
+    {
+      "sample_id": "M2-005",
+      "timestamp": "2026-11-02T09:00:00",
+      "raw_value": "25.0315"
+    },
+    {
+      "sample_id": "M2-006",
+      "timestamp": "2026-11-02T09:15:00",
+      "raw_value": "25.0496"
+    }
+  ]
+}
