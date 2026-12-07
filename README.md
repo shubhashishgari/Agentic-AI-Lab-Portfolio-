@@ -4,11 +4,12 @@ Shubhashish Garimella (24215225) · B.Sc. Data Science and AI, VI Semester · BD
 
 All labs follow one application: **QualityLens**, an assistant that helps quality engineers at small manufacturing plants check whether a process is stable and capable (statistical process control). Each lab adds a layer.
 
-| Lab | Folder | What it adds |
+| Work | Folder | What it adds |
 |---|---|---|
 | 1 | [`Lab01-Custom-Gemini-Assistant`](Lab01-Custom-Gemini-Assistant) | Custom assistant (Gemini Skill) with a persona and instructions, refined over three versions from test results |
 | 2 | [`Lab02-OpenAI-Chat-Completions`](Lab02-OpenAI-Chat-Completions) | Python assistant with the OpenAI SDK: secure keys, single and multi-turn chat, memory, exception handling |
 | 3 | [`Lab03-FastAPI-DataScience`](Lab03-FastAPI-DataScience) | FastAPI service that does the SPC calculations as custom actions, with an OpenAPI specification |
 | 4 | [`Lab04-SemanticKernel-FunctionChains`](Lab04-SemanticKernel-FunctionChains) | Semantic Kernel plugins and a service wrapper that chain load, clean, stability, capability and report into one automated workflow |
+| LCA 2 | [`LCA-Activity-2-Groq-AI-Agent`](LCA-Activity-2-Groq-AI-Agent) | Data analysis agent with function calling on Groq's free API, plus a Semantic Kernel report combining native and semantic functions |
 
 No API keys are stored in this repository. Keys are read from Colab Secrets or environment variables.
