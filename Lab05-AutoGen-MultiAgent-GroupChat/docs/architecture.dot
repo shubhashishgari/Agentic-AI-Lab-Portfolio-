@@ -1,0 +1,29 @@
+digraph G {
+  rankdir=LR; bgcolor="white"; pad=0.3; nodesep=0.5; ranksep=0.6;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, color="#444444", penwidth=1.2];
+  edge [fontname="Helvetica", fontsize=10, color="#555555"];
+
+  user [label="User task\n(question + data file)", fillcolor="#eeeeee"];
+  subgraph cluster_team {
+    label="SelectorGroupChat  (selector_func = route)"; fontname="Helvetica-Bold"; fontsize=12;
+    style="rounded,dashed"; color="#888888";
+    analyst [label="Analyst\nAssistantAgent\nREADY plan / MISSING INPUT", fillcolor="#dbe9f6"];
+    developer [label="Developer\nAssistantAgent\nwrites one Python script", fillcolor="#dbe9f6"];
+    executor [label="Executor\nCodeExecutorAgent (no LLM)\napproval_func safety check\nLocalCommandLineCodeExecutor", fillcolor="#e3f1de"];
+    evaluator [label="Evaluator\nAssistantAgent\nverifies output, writes report", fillcolor="#dbe9f6"];
+  }
+  llm [label="Groq free tier\nopenai/gpt-oss-120b\n(OpenAIChatCompletionClient)", shape=cylinder, fillcolor="#fff3d6"];
+  data [label="workspace/data/*.csv", shape=folder, fillcolor="#fff3d6"];
+  stop [label="Termination (any)\n1. Evaluator ends with APPROVED\n2. Analyst starts with MISSING INPUT\n3. MaxMessageTermination(14)", shape=note, fillcolor="#f8dddd"];
+  final [label="consolidate()\nfinal response + Markdown log", fillcolor="#eeeeee"];
+
+  user -> analyst;
+  analyst -> developer [label="plan"];
+  developer -> executor [label="code"];
+  executor -> evaluator [label="real output"];
+  evaluator -> developer [label="feedback", style=dashed, color="#b03030", fontcolor="#b03030"];
+  executor -> data [dir=both, style=dotted];
+  {analyst developer evaluator} -> llm [style=dotted, arrowhead=none];
+  evaluator -> stop [style=dotted]; analyst -> stop [style=dotted];
+  stop -> final;
+}

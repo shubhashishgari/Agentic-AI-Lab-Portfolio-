@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+workspace/
+.env
+.ipynb_checkpoints/
