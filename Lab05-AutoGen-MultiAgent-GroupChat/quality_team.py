@@ -6,8 +6,8 @@ Flow (custom speaker selection):
                                ^                        |
                                +---- feedback ----------+   (until APPROVED)
 
-Termination: the Evaluator says APPROVED, the Analyst says NEED_INPUT,
-or the message limit is reached.
+Termination: the Evaluator's final report ends with APPROVED, the Analyst's reply
+starts with MISSING INPUT, or the message limit is reached.
 
 LLM: Groq's free OpenAI-compatible API through AutoGen's OpenAIChatCompletionClient.
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 
 from autogen_agentchat.agents import ApprovalRequest, ApprovalResponse, AssistantAgent, CodeExecutorAgent
 from autogen_agentchat.base import TaskResult
-from autogen_agentchat.conditions import MaxMessageTermination, TextMentionTermination
+from autogen_agentchat.conditions import FunctionalTermination, MaxMessageTermination
 from autogen_agentchat.messages import BaseChatMessage
 from autogen_agentchat.teams import SelectorGroupChat
 from autogen_core.models import ModelInfo
@@ -147,6 +147,24 @@ def approve_code(request: ApprovalRequest) -> ApprovalResponse:
     return ApprovalResponse(approved=True, reason="Only data analysis code.")
 
 
+def _chat_text(messages, source):
+    return [m.content for m in messages
+            if isinstance(m, BaseChatMessage) and m.source == source and isinstance(m.content, str)]
+
+
+def analyst_needs_input(messages):
+    """True when the Analyst's reply starts with MISSING INPUT (checked at the start,
+    so a plan that merely mentions the phrase does not stop the chat)."""
+    return any(t.strip().upper().startswith("MISSING INPUT") for t in _chat_text(messages, ANALYST["name"]))
+
+
+def evaluator_approved(messages):
+    """True when the Evaluator's message ends with APPROVED on its own last line,
+    so feedback that happens to contain the word does not end the chat."""
+    return any(t.strip().splitlines()[-1].strip().strip("*").upper() == "APPROVED"
+               for t in _chat_text(messages, EVALUATOR["name"]) if t.strip())
+
+
 def build_team(model_client, work_dir, max_messages=DEFAULT_MAX_MESSAGES):
     analyst = AssistantAgent(ANALYST["name"], model_client=model_client,
                              system_message=ANALYST["system_message"], description=ANALYST["description"])
@@ -159,8 +177,8 @@ def build_team(model_client, work_dir, max_messages=DEFAULT_MAX_MESSAGES):
     evaluator = AssistantAgent(EVALUATOR["name"], model_client=model_client,
                                system_message=EVALUATOR["system_message"], description=EVALUATOR["description"])
 
-    termination = (TextMentionTermination("APPROVED", sources=[EVALUATOR["name"]])
-                   | TextMentionTermination("NEED_INPUT", sources=[ANALYST["name"]])
+    termination = (FunctionalTermination(evaluator_approved)
+                   | FunctionalTermination(analyst_needs_input)
                    | MaxMessageTermination(max_messages))
 
     return SelectorGroupChat(
@@ -196,9 +214,11 @@ def consolidate(record):
     """Build the final response the user sees, whatever way the chat ended."""
     by = lambda name: [t for s, t in record.messages if s == name]
     if record.status == "approved":
-        return by(EVALUATOR["name"])[-1].replace("APPROVED", "").strip()
+        report = by(EVALUATOR["name"])[-1].strip()
+        return report[: report.rstrip("*").rfind("APPROVED")].rstrip("* \n")
     if record.status == "needs_input":
-        return "More information is needed: " + by(ANALYST["name"])[-1].replace("NEED_INPUT", "").strip()
+        text = by(ANALYST["name"])[-1].strip()
+        return "More information is needed: " + text[len("MISSING INPUT"):].strip(" :\n")
     if record.status == "stopped_at_limit":
         last_eval = by(EVALUATOR["name"])
         last_out = by(EXECUTOR["name"])
@@ -223,9 +243,10 @@ async def run_task(model_client, title, task, work_dir, max_messages=DEFAULT_MAX
         result: TaskResult = await team.run(task=full_task)
         record.messages = [(m.source, _text(m)) for m in result.messages if isinstance(m, BaseChatMessage)]
         record.stop_reason = result.stop_reason or ""
-        if "APPROVED" in record.stop_reason:
+        chat = [m for m in result.messages if isinstance(m, BaseChatMessage)]
+        if evaluator_approved(chat):
             record.status = "approved"
-        elif "NEED_INPUT" in record.stop_reason:
+        elif analyst_needs_input(chat):
             record.status = "needs_input"
         elif "Maximum number of messages" in record.stop_reason:
             record.status = "stopped_at_limit"

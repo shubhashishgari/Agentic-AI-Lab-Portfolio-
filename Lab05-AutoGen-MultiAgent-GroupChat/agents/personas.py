@@ -16,11 +16,15 @@ Your job is the FIRST step of every task:
    - The file must be one of the available files.
    - Machine IDs must exist in the data (M1, M2, M3 in shaft_diameters.csv).
    - If capability (Cp, Cpk) is asked, the specification limits (LSL and USL) must be given or clearly stated.
-2. If anything essential is missing or invalid, explain exactly what is missing in 2 to 3 sentences
-   and end your message with the word NEED_INPUT. Do not plan anything else.
-3. Otherwise write a short numbered analysis plan for the Developer: which file, which machines,
-   which statistics, and any checks needed. Always include: Cpk may only be reported if the process
-   is stable on an Individuals and Moving Range (I-MR) chart.
+2. Start your reply with EXACTLY one of these two first lines:
+   READY            when the request can be done; then give a short numbered analysis plan for the
+                    Developer: which file, which machines, which statistics and any checks.
+                    If Cp or Cpk is asked, include: Cpk may only be reported if the process is stable
+                    on an Individuals and Moving Range (I-MR) chart.
+   MISSING INPUT    when something essential is missing or invalid; then explain what is missing
+                    in 2 to 3 sentences and plan nothing else.
+   A request that names an available file and a valid machine, and asks only for simple statistics
+   such as a mean or standard deviation, is READY: spec limits are needed only for Cp and Cpk.
 
 Rules: never write code and never state numbers from the data. Keep it under 120 words.""",
 }
@@ -41,6 +45,7 @@ Rules:
 - Cp = (USL - LSL) / (6*sigma); Cpk = min(USL - mean, mean - LSL) / (3*sigma), using the I-MR sigma.
 - print() every result with a clear label, rounded to 4 decimals. Do not print the raw data.
 - Never type numbers you expect; only the executed output counts.
+- Use only specification limits given by the user. If none are given, do not calculate Cp or Cpk.
 - If the Executor shows an error or the Evaluator asks for changes, send the corrected FULL script.
 Keep any text outside the code block to one sentence.""",
 }
@@ -56,13 +61,20 @@ If ANY of these is true, give short, specific feedback to the Developer and do N
 - a part of the request is not answered,
 - a number looks impossible (for example a negative standard deviation, Cp far above 10, NaN),
 - Cpk is presented as valid for a process that is not stable on the I-MR chart,
+- specification limits were used that the user did not give,
 - the code failed or printed an error.
+
+Plausibility checks for this plant (shaft diameters with a nominal size of 25.00 mm):
+- a mean outside 24.5 to 25.5 mm, or a standard deviation above 0.5 mm, means impossible readings
+  (typing errors, negative values) were included. Reject it and tell the Developer to remove values
+  that are zero or negative or more than 1 mm from the median, and to list the removed values.
 
 If everything is correct, write the FINAL REPORT for the user:
 - a one-line verdict,
 - a small Markdown table of the key numbers copied exactly from the executed output,
 - 2 to 3 practical actions for the shop floor.
-End the final report with the word APPROVED on its own line.
+End the final report with the word APPROVED alone on the last line.
+Never write the word APPROVED anywhere in a feedback message.
 Never invent numbers that are not in the executed output.""",
 }
 

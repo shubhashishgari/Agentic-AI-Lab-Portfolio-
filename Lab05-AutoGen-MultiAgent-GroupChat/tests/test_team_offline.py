@@ -48,9 +48,9 @@ def test_route_follows_workflow():
 
 def test_feedback_loop_then_approval(work_dir):
     client = ReplayChatCompletionClient([
-        "1. Load data/shaft_diameters.csv. 2. Mean and std for M1.",          # Analyst
+        "READY\n1. Load data/shaft_diameters.csv. 2. Mean and std for M1.",   # Analyst
         CODE_V1,                                                                 # Developer
-        "The standard deviation is missing. Please add it.",                    # Evaluator (feedback)
+        "The standard deviation is missing, so this is not APPROVED yet. Please add it.",  # Evaluator (feedback)
         CODE_V2,                                                                 # Developer (refined)
         "Verdict: done.\n| stat | value |\n|---|---|\n| mean | ok |\nAPPROVED",  # Evaluator
     ])
@@ -64,14 +64,14 @@ def test_feedback_loop_then_approval(work_dir):
 
 
 def test_need_input_stops_after_analyst(work_dir):
-    client = ReplayChatCompletionClient(["Machine M9 does not exist and no spec limits were given. NEED_INPUT"])
+    client = ReplayChatCompletionClient(["MISSING INPUT\nMachine M9 does not exist and no spec limits were given."])
     rec = run(client, "Cpk for M9", work_dir)
     assert rec.status == "needs_input" and len(rec.messages) == 2
     assert rec.final_response.startswith("More information is needed")
 
 
 def test_message_limit_gives_fallback_response(work_dir):
-    client = ReplayChatCompletionClient(["plan", CODE_V1, "Not good enough, add std."] * 3)
+    client = ReplayChatCompletionClient(["READY\nplan", CODE_V1, "Not good enough, add std."] * 3)
     rec = run(client, "Mean for M1", work_dir, max_messages=5)
     assert rec.status == "stopped_at_limit"
     assert "message limit" in rec.final_response and "Last executed output" in rec.final_response
@@ -79,7 +79,7 @@ def test_message_limit_gives_fallback_response(work_dir):
 
 def test_code_error_is_returned_to_the_chat(work_dir):
     client = ReplayChatCompletionClient([
-        "plan", "```python\nimport pandas as pd\npd.read_csv('data/missing.csv')\n```",
+        "READY\nplan", "```python\nimport pandas as pd\npd.read_csv('data/missing.csv')\n```",
         "The code failed: file not found.", CODE_V1, "Fine.\nAPPROVED"])
     rec = run(client, "Mean for M1", work_dir)
     first_exec = [t for s, t in rec.messages if s == "Executor"][0]
@@ -92,7 +92,7 @@ def test_empty_task_rejected(work_dir):
 
 
 def test_save_log_writes_markdown(work_dir, tmp_path):
-    client = ReplayChatCompletionClient(["Missing spec. NEED_INPUT"])
+    client = ReplayChatCompletionClient(["MISSING INPUT: no spec limits."])
     rec = run(client, "Cpk please", work_dir)
     path = qt.save_log(rec, tmp_path / "logs")
     text = path.read_text()
@@ -106,3 +106,11 @@ def test_unsafe_code_is_blocked(work_dir):
     rec = run(client, "Mean for M1", work_dir)
     first_exec = [t for s, t in rec.messages if s == "Executor"][0]
     assert "Blocked for safety" in first_exec and rec.status == "approved"
+
+
+def test_plan_mentioning_keyword_does_not_stop(work_dir):
+    """Run 1 bug: a valid plan that mentioned the stop keyword ended the chat."""
+    client = ReplayChatCompletionClient([
+        "READY\n1. Compute the mean. (No MISSING INPUT here.)", CODE_V1, "Fine.\nAPPROVED"])
+    rec = run(client, "Mean for M1", work_dir)
+    assert rec.status == "approved" and len(rec.messages) == 5
