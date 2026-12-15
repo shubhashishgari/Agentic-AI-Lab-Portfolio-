@@ -1,0 +1,3 @@
+py_trees>=2.2
+# optional, for render_dot_tree images (also needs Graphviz installed)
+pydot

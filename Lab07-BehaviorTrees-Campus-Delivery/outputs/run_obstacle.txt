@@ -1,0 +1,411 @@
+Tree structure:
+
+[o] Root
+    {-} Recharge
+        -^- BatteryLow?
+            --> BatteryOK
+        --> GoToDock
+    {-} Deliver
+        --> ParcelAvailable
+        --> PickParcel
+        -^- Retry x3
+            -^- Timeout 6s
+                [-] Travel
+                    --> PathClear
+                    --> MoveToDestination
+        --> DeliverParcel
+        --> ReturnToDock
+    --> Idle
+
+========================================================================
+Scenario c) Obstacle on the path  | start battery 90%  | obstacle: True
+========================================================================
+
+--- Tick 1 | battery 90% | position: campus office | parcel: picked | route: Route B (via library block)
+[o] Root [*]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 90% ok
+        --> GoToDock [-]
+    {-} Deliver [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- parcel picked
+        -^- Retry x3 [*] -- attempt failed [status: 1 failure from 3]
+            -^- Timeout 6s [✕] -- child finished before timeout triggered
+                [-] Travel [✕]
+                    --> PathClear [✕] -- Route A (main corridor) blocked
+                    --> MoveToDestination [-]
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle [-]
+
+
+--- Tick 2 | battery 85% | position: 1/4 of the way | parcel: picked | route: Route B (via library block)
+[o] Root [*]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 90% ok
+        --> GoToDock [-]
+    {-} Deliver [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- parcel picked
+        -^- Retry x3 [*] -- running [status: 1 failure from 3]
+            -^- Timeout 6s [*] -- time still ticking ... [remaining: 5.999960084999998s]
+                [-] Travel [*]
+                    --> PathClear [✓] -- Route B (via library block) clear
+                    --> MoveToDestination [*] -- moving, battery 85%
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle [-]
+
+
+--- Tick 3 | battery 80% | position: 2/4 of the way | parcel: picked | route: Route B (via library block)
+[o] Root [*]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 85% ok
+        --> GoToDock [-]
+    {-} Deliver [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- parcel picked
+        -^- Retry x3 [*] -- running [status: 1 failure from 3]
+            -^- Timeout 6s [*] -- time still ticking ... [remaining: 5.499491411999998s]
+                [-] Travel [*]
+                    --> PathClear [✓] -- Route B (via library block) clear
+                    --> MoveToDestination [*] -- moving, battery 80%
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle [-]
+
+
+--- Tick 4 | battery 75% | position: 3/4 of the way | parcel: picked | route: Route B (via library block)
+[o] Root [*]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 80% ok
+        --> GoToDock [-]
+    {-} Deliver [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- parcel picked
+        -^- Retry x3 [*] -- running [status: 1 failure from 3]
+            -^- Timeout 6s [*] -- time still ticking ... [remaining: 4.9989170460000025s]
+                [-] Travel [*]
+                    --> PathClear [✓] -- Route B (via library block) clear
+                    --> MoveToDestination [*] -- moving, battery 75%
+        --> DeliverParcel [-]
+        --> ReturnToDock [-]
+    --> Idle [-]
+
+
+--- Tick 5 | battery 65% | position: returning to dock | parcel: delivered | route: Route B (via library block)
+[o] Root [*]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 75% ok
+        --> GoToDock [-]
+    {-} Deliver [*]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- parcel picked
+        -^- Retry x3 [✓] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [✓] -- child finished before timeout triggered
+                [-] Travel [✓]
+                    --> PathClear [✓] -- Route B (via library block) clear
+                    --> MoveToDestination [✓] -- arrived
+        --> DeliverParcel [✓] -- delivered
+        --> ReturnToDock [*] -- returning
+    --> Idle [-]
+
+
+--- Tick 6 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 65% ok
+        --> GoToDock [-]
+    {-} Deliver [✓]
+        --> ParcelAvailable [✓] -- parcel waiting
+        --> PickParcel [✓] -- parcel picked
+        -^- Retry x3 [✓] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [✓] -- child finished before timeout triggered
+                [-] Travel [✓]
+                    --> PathClear [✓] -- Route B (via library block) clear
+                    --> MoveToDestination [✓] -- arrived
+        --> DeliverParcel [✓] -- delivered
+        --> ReturnToDock [✓] -- at dock
+    --> Idle [-]
+
+
+--- Tick 7 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 8 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 9 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 10 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 11 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 12 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 13 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 14 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 15 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 16 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 17 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 18 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 19 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+--- Tick 20 | battery 60% | position: dock | parcel: delivered | route: Route A (main corridor)
+[o] Root [✓]
+    {-} Recharge [✕]
+        -^- BatteryLow? [✕] -- success -> failure
+            --> BatteryOK [✓] -- battery 60% ok
+        --> GoToDock [-]
+    {-} Deliver [✕]
+        --> ParcelAvailable [✕] -- no parcel (delivered)
+        --> PickParcel [-] -- parcel picked
+        -^- Retry x3 [-] -- succeeded [status: 1 failure from 3]
+            -^- Timeout 6s [-] -- child finished before timeout triggered
+                [-] Travel [-]
+                    --> PathClear [-] -- Route B (via library block) clear
+                    --> MoveToDestination [-] -- arrived
+        --> DeliverParcel [-] -- delivered
+        --> ReturnToDock [-] -- at dock
+    --> Idle [✓] -- waiting at dock for the next parcel
+
+
+What happened:
+  - picked parcel for Staff Room B-204
+  - obstacle on Route A (main corridor), switching to Route B (via library block)
+  - moving on Route B (via library block)
+  - delivered parcel at Staff Room B-204
+  - back at dock, job done
+Final: battery 60%, parcel delivered, position dock
+
