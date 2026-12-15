@@ -2,7 +2,7 @@
 
 Shubhashish Garimella (24215225) · B.Sc. Data Science and AI, VI Semester · BDA403-6N Agentic AI
 
-All labs follow one application: **QualityLens**, an assistant that helps quality engineers at small manufacturing plants check whether a process is stable and capable (statistical process control). Each lab adds a layer. Lab 7 and LCA 4 are the exceptions: they use the robot scenarios set in their briefs.
+All labs follow one application: **QualityLens**, an assistant that helps quality engineers at small manufacturing plants check whether a process is stable and capable (statistical process control). Each lab adds a layer. Labs 7 and 8 and LCA 4 are the exceptions: they use the scenarios set in their briefs.
 
 | Work | Folder | What it adds |
 |---|---|---|
@@ -12,6 +12,7 @@ All labs follow one application: **QualityLens**, an assistant that helps qualit
 | 4 | [`Lab04-SemanticKernel-FunctionChains`](Lab04-SemanticKernel-FunctionChains) | Semantic Kernel plugins and a service wrapper that chain load, clean, stability, capability and report into one automated workflow |
 | 5 | [`Lab05-AutoGen-MultiAgent-GroupChat`](Lab05-AutoGen-MultiAgent-GroupChat) | AutoGen group chat of an Analyst, Developer, code Executor and Evaluator that plan, run and verify the analysis, with termination conditions and a consolidated answer |
 | 7 | [`Lab07-BehaviorTrees-Campus-Delivery`](Lab07-BehaviorTrees-Campus-Delivery) | Behavior tree in py_trees for a campus delivery robot: selector priority for charging, blackboard state, Retry, Timeout and Inverter decorators, three tested scenarios |
+| 8 | [`Lab08-GPT-Assistant-Control-Barriers`](Lab08-GPT-Assistant-Control-Barriers) | CampusBot help-desk assistant on Gemini with six tools, a control barrier layer (time, length, quota, privacy, ownership, step) checked before every action, confirmation for risky actions and an action log |
 | LCA 2 | [`LCA-Activity-2-Groq-AI-Agent`](LCA-Activity-2-Groq-AI-Agent) | Data analysis agent with function calling on Groq's free API, plus a Semantic Kernel report combining native and semantic functions |
 | LCA 4 | [`LCA-Activity-4-Behavior-Tree-Canteen-Robot`](LCA-Activity-4-Behavior-Tree-Canteen-Robot) | Behaviour tree for a canteen order robot built by back-chaining from the goal, with payment and allergen guardrails and a distance control barrier |
 
