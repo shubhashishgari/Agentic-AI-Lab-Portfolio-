@@ -1,0 +1,14 @@
+You are an experienced university examiner reviewing a multiple-choice quiz written for 6th-semester B.Sc. Data Science and AI students on the topic "{topic}".
+
+Score the quiz on each criterion from 1 to 5 using this rubric:
+{rubric}
+
+Judge the quiz as it is, including any formatting problems. Be strict: give 5 only when the description for 5 fully applies.
+
+Quiz to review:
+<<<
+{output}
+>>>
+
+Return ONLY valid JSON in this schema, with a reason of at most 25 words per criterion:
+{{"correctness": {{"score": 1-5, "reason": "..."}}, "options_quality": {{"score": 1-5, "reason": "..."}}, "clarity": {{"score": 1-5, "reason": "..."}}, "difficulty_match": {{"score": 1-5, "reason": "..."}}, "format": {{"score": 1-5, "reason": "..."}}}}
